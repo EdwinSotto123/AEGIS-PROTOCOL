@@ -1,0 +1,8 @@
+{
+  "name": "AEGIS PROTOCOL",
+  "description": "Active Deterrence & Personal Security System powered by Gemini. Real-time psychological warfare tactics for personal safety.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "aegis-analyze-scene",
+  "version": "1.0.0",
+  "description": "AEGIS — Vertex AI scene analysis for security evidence",
+  "main": "index.js",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.4.0",
+    "@google/genai": "^1.0.0"
+  }
+}

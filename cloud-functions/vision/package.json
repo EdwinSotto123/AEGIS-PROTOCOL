@@ -1,0 +1,12 @@
+{
+  "name": "aegis-vision",
+  "version": "1.0.0",
+  "description": "AEGIS — Gemini 3 Vision Intelligence (Flash + Pro) via Vertex AI",
+  "main": "index.js",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.4.0",
+    "@google/genai": "^1.0.0"
+  }
+}
