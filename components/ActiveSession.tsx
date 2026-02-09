@@ -140,7 +140,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
         const proAnalysis = await deepAnalyzeFrame(frame, envContext, intel);
         if (aliveRef.current) {
           setDeepAnalysis(proAnalysis);
-          briefing += `\n\n[ANÁLISIS PROFUNDO — Gemini 3 Pro] ${proAnalysis}`;
+          briefing += `\n\n[DEEP ANALYSIS — Gemini 3 Pro] ${proAnalysis}`;
         }
       } else {
         setDeepAnalysis(null);
@@ -251,11 +251,11 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
                 reconnectAttempt++;
                 const delay = Math.min(reconnectAttempt * 2000, 8000);
                 setPhase('connecting');
-                setReconnectInfo(`Reconectando ${reconnectAttempt}/5...`);
+                setReconnectInfo(`Reconnecting ${reconnectAttempt}/5...`);
                 reconnectTimeout = setTimeout(connectSession, delay);
               } else if (aliveRef.current) {
                 setPhase('error');
-                setReconnectInfo('Máximo de reconexiones alcanzado');
+                setReconnectInfo('Max reconnection attempts reached');
               }
             },
           },
@@ -282,7 +282,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
             // Build activation based on whether this is a fake call or regular protocol
             const isFakeCall = !!callerType;
             const activationText = isFakeCall
-              ? `[LLAMADA EN CURSO] Estás en una LLAMADA TELEFÓNICA con tu ${callerType === 'mama' ? 'hijo/hija' : callerType === 'papa' ? 'hijo/hija' : 'ciudadano'}. ${ctxPrompt}\n\nEsto es BIDIRECCIONAL: el usuario va a HABLAR contigo por el micrófono como si fuera una llamada real. ESCUCHA lo que dice y RESPONDE naturalmente. Empieza la conversación YA — pregunta dónde está, cómo está, qué ve. Si hay contexto de peligro, REACCIONA con urgencia. HABLA EN ESPAÑOL. GO NOW.`
+              ? `[CALL IN PROGRESS] You are on a PHONE CALL with your ${callerType === 'mama' ? 'son/daughter' : callerType === 'papa' ? 'son/daughter' : 'citizen'}. ${ctxPrompt}\n\nThis is BIDIRECTIONAL: the user will SPEAK to you through the microphone as if it were a real call. LISTEN to what they say and RESPOND naturally. Start the conversation NOW — ask where they are, how they are, what they see. If there is danger context, REACT with urgency. SPEAK IN SPANISH. GO NOW.`
               : `[ACTIVATION] Session is LIVE. You are ON. ${ctxPrompt}\n\nBegin your role IMMEDIATELY with maximum intensity. REACT to the real environment: the time, location, darkness level, risk factors described above. If you see a camera feed, describe what you see and react aggressively. CRITICAL: 1) NEVER repeat yourself. 2) Reference the REAL location and time. 3) Mention specific visual details. 4) Adapt intensity to the risk level. GO NOW.`;
 
             handle.sendTextCommand(activationText);
@@ -295,7 +295,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
                   startFrameStreaming();
                   if (handle.isConnected) {
                     handle.sendTextCommand(
-                      '[CAMERA ACTIVE] Video feed en vivo. Describe lo que VES AHORA. Personas, ropa, posiciones, ambiente, iluminación. REACCIONA.'
+                      '[CAMERA ACTIVE] Live video feed. Describe what you SEE NOW. People, clothing, positions, environment, lighting. REACT.'
                     );
                   }
                 }
@@ -313,11 +313,11 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
           reconnectAttempt++;
           const delay = Math.min(reconnectAttempt * 2000, 8000);
           setPhase('connecting');
-          setReconnectInfo(`Falló. Reintentando ${reconnectAttempt}/5...`);
+          setReconnectInfo(`Failed. Retrying ${reconnectAttempt}/5...`);
           reconnectTimeout = setTimeout(connectSession, delay);
         } else if (aliveRef.current) {
           setPhase('error');
-          setReconnectInfo('No se pudo conectar a Gemini Live');
+          setReconnectInfo('Could not connect to Gemini Live');
         }
       }
     };
@@ -350,7 +350,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
         setCameraActive(true);
         startFrameStreaming();
         if (liveRef.current?.isConnected) {
-          liveRef.current.sendTextCommand('Camera activada. Describe lo que ves. Reacciona.');
+          liveRef.current.sendTextCommand('Camera activated. Describe what you see. React.');
         }
       }
     }
@@ -367,7 +367,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
     // Fallback: send context-only update
     if (envContext) {
       liveRef.current.sendTextCommand(
-        `[CONTEXT UPDATE] ${envContext.aiContextPrompt}\nNo hay video disponible. Continúa en personaje con la información de contexto.`
+        `[CONTEXT UPDATE] ${envContext.aiContextPrompt}\nNo video available. Continue in character with the context information.`
       );
     }
   };
@@ -381,11 +381,11 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
   };
 
   const phaseLabel = {
-    init: 'Inicializando...',
-    connecting: reconnectInfo || 'Conectando a Gemini Live...',
-    live: 'En vivo — Escuchando',
-    speaking: 'En vivo — Hablando',
-    error: reconnectInfo || 'Conexión fallida',
+    init: 'Initializing...',
+    connecting: reconnectInfo || 'Connecting to Gemini Live...',
+    live: 'Live — Listening',
+    speaking: 'Live — Speaking',
+    error: reconnectInfo || 'Connection failed',
   }[phase];
 
   return (
@@ -398,7 +398,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${phase === 'error' ? 'bg-red-500' : c.bg} ${phase === 'speaking' ? 'pulse-dot' : ''}`} />
             <span className={`text-[11px] font-semibold tracking-wide ${phase === 'error' ? 'text-red-400' : c.accent}`}>
-              {phase === 'speaking' ? 'HABLANDO' : phase === 'live' ? 'EN VIVO' : phase === 'connecting' ? 'CONECTANDO' : phase === 'error' ? 'DESCONECTADO' : 'INIT'}
+              {phase === 'speaking' ? 'SPEAKING' : phase === 'live' ? 'LIVE' : phase === 'connecting' ? 'CONNECTING' : phase === 'error' ? 'DISCONNECTED' : 'INIT'}
             </span>
             {(phase === 'live' || phase === 'speaking') && (
               <span className="text-[9px] font-medium text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">GEMINI LIVE</span>
@@ -506,13 +506,13 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
                     <svg className="w-3 h-3 text-indigo-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
                     </svg>
-                    <span className="text-[10px] font-medium text-indigo-400">Transcripción en vivo</span>
+                    <span className="text-[10px] font-medium text-indigo-400">Live transcript</span>
                   </div>
                   <p className="text-[11px] text-zinc-400 leading-relaxed line-clamp-3">{transcript}</p>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-zinc-500">Esperando análisis de Vision AI...</span>
+                  <span className="text-[10px] text-zinc-500">Waiting for Vision AI analysis...</span>
                 </div>
               )}
             </div>
@@ -521,7 +521,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
           {deepAnalysis && (
             <div className="px-2.5 py-1.5 rounded-lg bg-purple-500/5 border border-purple-500/15">
               <div className="flex items-center gap-1 mb-0.5">
-                <span className="text-[8px] font-bold text-purple-400">🔬 GEMINI 3 PRO — ANÁLISIS PROFUNDO</span>
+                <span className="text-[8px] font-bold text-purple-400">🔬 GEMINI 3 PRO — DEEP ANALYSIS</span>
               </div>
               <p className="text-[9px] text-purple-300/80 leading-relaxed line-clamp-3">{deepAnalysis}</p>
             </div>
@@ -542,8 +542,8 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
         {phase === 'init' || phase === 'connecting' ? (
           <div className="text-center fade-in">
             <div className={`w-10 h-10 mx-auto mb-4 border-2 ${c.ring} border-t-transparent rounded-full animate-spin`} />
-            <p className="text-sm font-medium text-zinc-300">{phase === 'connecting' ? 'Conectando a Gemini Live...' : 'Inicializando...'}</p>
-            <p className="text-xs text-zinc-600 mt-1">{reconnectInfo || 'Sesión de streaming en tiempo real'}</p>
+            <p className="text-sm font-medium text-zinc-300">{phase === 'connecting' ? 'Connecting to Gemini Live...' : 'Initializing...'}</p>
+            <p className="text-xs text-zinc-600 mt-1">{reconnectInfo || 'Real-time streaming session'}</p>
           </div>
         ) : phase === 'error' ? (
           <div className="text-center fade-in space-y-4">
@@ -553,8 +553,8 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
               </svg>
             </div>
             <div>
-              <p className="text-sm font-medium text-zinc-300">Conexión fallida</p>
-              <p className="text-xs text-zinc-500 mt-1">{reconnectInfo || 'Verifica tu API key'}</p>
+              <p className="text-sm font-medium text-zinc-300">Connection failed</p>
+              <p className="text-xs text-zinc-500 mt-1">{reconnectInfo || 'Check your API key'}</p>
             </div>
           </div>
         ) : (
@@ -579,18 +579,18 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
             </div>
 
             <div className="space-y-1.5">
-              <StatusRow label="Gemini Live" value={phase === 'speaking' ? 'Hablando' : 'Conectado'} dotColor={c.bg} valueColor={c.accent} />
-              <StatusRow label="Vision AI" value={visionActive ? 'G3 Flash analizando...' : analysisCount > 0 ? `${analysisCount} análisis` : 'Esperando'} dotColor={visionActive ? 'bg-cyan-400' : analysisCount > 0 ? 'bg-cyan-400' : 'bg-zinc-500'} valueColor={visionActive ? 'text-cyan-400' : analysisCount > 0 ? 'text-cyan-400' : 'text-zinc-500'} />
+              <StatusRow label="Gemini Live" value={phase === 'speaking' ? 'Speaking' : 'Connected'} dotColor={c.bg} valueColor={c.accent} />
+              <StatusRow label="Vision AI" value={visionActive ? 'G3 Flash analyzing...' : analysisCount > 0 ? `${analysisCount} analyses` : 'Waiting'} dotColor={visionActive ? 'bg-cyan-400' : analysisCount > 0 ? 'bg-cyan-400' : 'bg-zinc-500'} valueColor={visionActive ? 'text-cyan-400' : analysisCount > 0 ? 'text-cyan-400' : 'text-zinc-500'} />
               {sceneIntel && (
                 <>
                   <StatusRow
-                    label="Personas"
-                    value={sceneIntel.personCount > 0 ? `${sceneIntel.personCount} detectada(s)` : 'Sin personas'}
+                    label="People"
+                    value={sceneIntel.personCount > 0 ? `${sceneIntel.personCount} detected` : 'No people'}
                     dotColor={sceneIntel.personCount > 0 ? 'bg-amber-400' : 'bg-emerald-400'}
                     valueColor={sceneIntel.personCount > 0 ? 'text-amber-400' : 'text-emerald-400'}
                   />
                   <StatusRow
-                    label="Amenaza"
+                    label="Threat"
                     value={sceneIntel.overallThreat.toUpperCase()}
                     dotColor={
                       sceneIntel.overallThreat === 'critical' || sceneIntel.overallThreat === 'high' ? 'bg-red-400' :
@@ -605,10 +605,10 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
                   />
                 </>
               )}
-              <StatusRow label="SFX" value="Activo" dotColor="bg-orange-400" valueColor="text-orange-400" />
-              {cameraActive && <StatusRow label="Cámara → IA" value="Streaming" dotColor="bg-red-400" valueColor="text-red-400" />}
-              {envContext && <StatusRow label="Contexto" value={`${envContext.riskLevel} · ${envContext.timeOfDay}`} dotColor={envContext.riskScore > 40 ? 'bg-red-400' : 'bg-emerald-400'} valueColor={envContext.riskScore > 40 ? 'text-red-400' : 'text-emerald-400'} />}
-              <StatusRow label="Turnos" value={`#${turnCount}`} dotColor="bg-zinc-500" valueColor="text-zinc-400" />
+              <StatusRow label="SFX" value="Active" dotColor="bg-orange-400" valueColor="text-orange-400" />
+              {cameraActive && <StatusRow label="Camera → AI" value="Streaming" dotColor="bg-red-400" valueColor="text-red-400" />}
+              {envContext && <StatusRow label="Context" value={`${envContext.riskLevel} · ${envContext.timeOfDay}`} dotColor={envContext.riskScore > 40 ? 'bg-red-400' : 'bg-emerald-400'} valueColor={envContext.riskScore > 40 ? 'text-red-400' : 'text-emerald-400'} />}
+              <StatusRow label="Turns" value={`#${turnCount}`} dotColor="bg-zinc-500" valueColor="text-zinc-400" />
             </div>
 
             <button
@@ -619,7 +619,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
               </svg>
-              {cameraActive ? '🧠 Analizar Escena' : 'Actualizar Contexto'}
+              {cameraActive ? '🧠 Analyze Scene' : 'Update Context'}
             </button>
           </div>
         )}
@@ -627,7 +627,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
 
       {/* Quick Actions */}
       {(phase === 'live' || phase === 'speaking') && (
-        <QuickActions onAlarm={() => onAlarm?.()} contacts={contacts} userName="Usuario Aegis" />
+        <QuickActions onAlarm={() => onAlarm?.()} contacts={contacts} userName="Aegis User" />
       )}
 
       {/* Footer */}
@@ -639,7 +639,7 @@ const ActiveSession: React.FC<ActiveSessionProps> = ({ protocolId, callerType = 
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
           </svg>
-          Terminar Sesión
+          End Session
         </button>
       </div>
     </div>

@@ -52,7 +52,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onAlarm, contacts, userName
       
       <div className="bg-zinc-900 border border-zinc-800/60 rounded-2xl p-2 shadow-2xl space-y-1">
         <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider px-2 pt-1 pb-0.5">
-          Acciones rápidas
+          Quick Actions
         </p>
 
         {/* Share Location */}
@@ -69,7 +69,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onAlarm, contacts, userName
           </div>
           <div className="text-left">
             <p className="text-xs font-medium text-zinc-200">
-              {sharing ? 'Enviando...' : shared ? '✓ Ubicación enviada' : 'Compartir ubicación'}
+              {sharing ? 'Sending...' : shared ? '✓ Location sent' : 'Share location'}
             </p>
             <p className="text-[10px] text-zinc-500">WhatsApp / SMS</p>
           </div>
@@ -86,8 +86,8 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onAlarm, contacts, userName
             </svg>
           </div>
           <div className="text-left">
-            <p className="text-xs font-medium text-zinc-200">Llamar 105</p>
-            <p className="text-[10px] text-zinc-500">Policía Nacional</p>
+            <p className="text-xs font-medium text-zinc-200">Call 105</p>
+            <p className="text-[10px] text-zinc-500">National Police</p>
           </div>
         </button>
 
@@ -101,7 +101,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onAlarm, contacts, userName
               <span className="text-sm">👩</span>
             </div>
             <div className="text-left">
-              <p className="text-xs font-medium text-zinc-200">Llamar a {contacts[0].name}</p>
+              <p className="text-xs font-medium text-zinc-200">Call {contacts[0].name}</p>
               <p className="text-[10px] text-zinc-500">{contacts[0].phone}</p>
             </div>
           </button>
@@ -118,8 +118,8 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onAlarm, contacts, userName
             </svg>
           </div>
           <div className="text-left">
-            <p className="text-xs font-medium text-zinc-200">🚨 Alarma MÁXIMA</p>
-            <p className="text-[10px] text-zinc-500">Sirena + pantalla flash</p>
+            <p className="text-xs font-medium text-zinc-200">🚨 MAX Alarm</p>
+            <p className="text-[10px] text-zinc-500">Siren + flash screen</p>
           </div>
         </button>
 
@@ -128,7 +128,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onAlarm, contacts, userName
           onClick={() => setExpanded(false)}
           className="w-full py-2 text-[10px] font-medium text-zinc-600 text-center"
         >
-          Cerrar
+          Close
         </button>
       </div>
     </div>

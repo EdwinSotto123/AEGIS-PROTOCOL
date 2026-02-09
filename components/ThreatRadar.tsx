@@ -176,9 +176,9 @@ const ThreatRadar: React.FC<ThreatRadarProps> = ({ onIncidentCount, onNearestPat
       {/* Layer switcher */}
       <div className="absolute top-3 left-3 z-10 flex gap-1.5">
         {([
-          { key: 'crimes' as const, label: 'Delitos', icon: '🔴' },
-          { key: 'patrols' as const, label: 'Patrullas', icon: '🚓' },
-          { key: 'safe' as const, label: 'Seguros', icon: '🟢' },
+          { key: 'crimes' as const, label: 'Crimes', icon: '🔴' },
+          { key: 'patrols' as const, label: 'Patrols', icon: '🚓' },
+          { key: 'safe' as const, label: 'Safe', icon: '🟢' },
         ]).map(l => (
           <button
             key={l.key}
@@ -201,7 +201,7 @@ const ThreatRadar: React.FC<ThreatRadarProps> = ({ onIncidentCount, onNearestPat
           <div className="flex items-center gap-3 text-[10px]">
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 rounded-full bg-red-400 pulse-dot" />
-              <span className="text-red-400 font-semibold">{intel.incidentCount24h} incidentes</span>
+              <span className="text-red-400 font-semibold">{intel.incidentCount24h} incidents</span>
             </div>
             <div className="flex items-center gap-1">
               <span className="text-blue-400">🚓</span>
@@ -227,7 +227,7 @@ const ThreatRadar: React.FC<ThreatRadarProps> = ({ onIncidentCount, onNearestPat
                 <span className="text-lg">{selectedIncident.icon}</span>
                 <div>
                   <p className="text-xs font-semibold text-zinc-200">{selectedIncident.description}</p>
-                  <p className="text-[10px] text-zinc-500">Hace {selectedIncident.timeAgo}</p>
+                  <p className="text-[10px] text-zinc-500">{selectedIncident.timeAgo} ago</p>
                 </div>
               </div>
               <button onClick={() => setSelectedIncident(null)} className="text-zinc-600 text-xs p-1">✕</button>
@@ -238,7 +238,7 @@ const ThreatRadar: React.FC<ThreatRadarProps> = ({ onIncidentCount, onNearestPat
                 selectedIncident.severity === 'medium' ? 'bg-amber-500/20 text-amber-400' :
                 'bg-yellow-500/20 text-yellow-400'
               }`}>
-                {selectedIncident.severity === 'high' ? 'Alto' : selectedIncident.severity === 'medium' ? 'Medio' : 'Bajo'}
+                {selectedIncident.severity === 'high' ? 'High' : selectedIncident.severity === 'medium' ? 'Medium' : 'Low'}
               </span>
               <span className="text-[10px] text-zinc-500">
                 {selectedIncident.lat.toFixed(4)}, {selectedIncident.lng.toFixed(4)}

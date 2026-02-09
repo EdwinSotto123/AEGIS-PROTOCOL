@@ -33,8 +33,8 @@ const AUDIO_FILES = {
   carHornAggressive: '/assets/audio/gente/car-horn-aggressive.mp3',
   crowdMurmur: '/assets/audio/gente/crowd-murmur.mp3',
   footstepsRunning: '/assets/audio/gente/footsteps-running.mp3',
-  firmVoice: '/assets/audio/gente/A_man_with_a_firm_an_#4-1770636165345.mp3',
-  incomingCall: '/assets/audio/gente/Incoming_call_sound_#3-1770635999713.mp3',
+  firmVoice: '/assets/audio/gente/A_man_with_a_firm_an_4-1770636165345.mp3',
+  incomingCall: '/assets/audio/gente/Incoming_call_sound_3-1770635999713.mp3',
 } as const;
 
 type AudioKey = keyof typeof AUDIO_FILES;

@@ -24,10 +24,10 @@ const CF_VISION = import.meta.env.VITE_CF_VISION || '';
 
 export interface DetectedPerson {
   id: number;
-  description: string;       // "hombre con capucha negra"
-  clothing: string;           // "capucha oscura, pantalón jean"
-  position: string;           // "3 o'clock, 5 metros"
-  behavior: string;           // "caminando hacia ti" / "estático, mirando"
+  description: string;       // "man with black hoodie"
+  clothing: string;           // "dark hoodie, jeans"
+  position: string;           // "3 o'clock, 5 meters"
+  behavior: string;           // "walking towards you" / "stationary, watching"
   threatLevel: 'none' | 'low' | 'medium' | 'high';
   distanceMeters: number;
   isApproaching: boolean;
@@ -39,26 +39,26 @@ export interface SceneIntelligence {
   persons: DetectedPerson[];
 
   // Environment
-  environmentType: string;    // "calle urbana", "parque", "estacionamiento"
-  lighting: string;           // "bien iluminado", "oscuro", "sombras parciales"
-  timePerception: string;     // "noche cerrada", "atardecer"
-  weatherHint: string;        // "seco", "lluvia visible", "neblina"
+  environmentType: string;    // "urban street", "park", "parking lot"
+  lighting: string;           // "well lit", "dark", "partial shadows"
+  timePerception: string;     // "deep night", "dusk"
+  weatherHint: string;        // "dry", "visible rain", "fog"
 
   // Threat Assessment
   overallThreat: 'clear' | 'low' | 'medium' | 'high' | 'critical';
-  threatFactors: string[];    // ["persona siguiendo", "zona oscura", "sin escape visible"]
-  safeFactors: string[];      // ["zona iluminada", "gente alrededor", "comercios abiertos"]
+  threatFactors: string[];    // ["person following", "dark area", "no visible escape"]
+  safeFactors: string[];      // ["well-lit area", "people around", "open shops"]
 
   // Movement & Changes (delta from previous frame)
   sceneChanged: boolean;
-  changes: string[];          // ["nueva persona apareció a la izquierda", "sujeto se acercó 2m"]
+  changes: string[];          // ["new person appeared on the left", "subject moved 2m closer"]
 
   // Objects & Vehicles
-  vehicles: string[];         // ["auto oscuro estacionado con motor encendido"]
-  objects: string[];           // ["bolsa abandonada", "bicicleta"]
+  vehicles: string[];         // ["dark car parked with engine running"]
+  objects: string[];           // ["abandoned bag", "bicycle"]
 
   // Escape & Safety
-  escapeRoutes: string[];     // ["calle iluminada a la derecha", "tienda abierta 20m adelante"]
+  escapeRoutes: string[];     // ["lit street to the right", "open store 20m ahead"]
 
   // Raw summary for display
   summary: string;            // 1-2 sentence human-readable summary
@@ -78,12 +78,12 @@ export function resetSceneMemory(): void {
 function serializeContext(ctx: EnvironmentContext | null) {
   if (!ctx) return null;
   return {
-    time: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
+    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     timeOfDay: ctx.timeOfDay,
     isDark: ctx.isDark,
     location: ctx.locationInfo
-      ? `${ctx.locationInfo.neighborhood || ctx.locationInfo.district || 'desconocida'}, ${ctx.locationInfo.city || ''}`
-      : 'desconocida',
+      ? `${ctx.locationInfo.neighborhood || ctx.locationInfo.district || 'unknown'}, ${ctx.locationInfo.city || ''}`
+      : 'unknown',
     riskLevel: ctx.riskLevel,
     riskScore: ctx.riskScore,
     riskFactors: ctx.riskFactors,
@@ -123,18 +123,18 @@ export async function analyzeFrame(
       personCount: parsed.personCount ?? 0,
       persons: (parsed.persons || []).map((p: any, i: number) => ({
         id: p.id ?? i + 1,
-        description: p.description || 'persona',
-        clothing: p.clothing || 'no visible',
-        position: p.position || 'desconocida',
-        behavior: p.behavior || 'estático',
+        description: p.description || 'person',
+        clothing: p.clothing || 'not visible',
+        position: p.position || 'unknown',
+        behavior: p.behavior || 'stationary',
         threatLevel: p.threatLevel || 'none',
         distanceMeters: p.distanceMeters ?? 10,
         isApproaching: p.isApproaching ?? false,
       })),
-      environmentType: parsed.environmentType || 'desconocido',
-      lighting: parsed.lighting || 'indeterminado',
-      timePerception: parsed.timePerception || ctx?.timeOfDay || 'desconocido',
-      weatherHint: parsed.weatherHint || 'indeterminado',
+      environmentType: parsed.environmentType || 'unknown',
+      lighting: parsed.lighting || 'undetermined',
+      timePerception: parsed.timePerception || ctx?.timeOfDay || 'unknown',
+      weatherHint: parsed.weatherHint || 'undetermined',
       overallThreat: parsed.overallThreat || 'clear',
       threatFactors: parsed.threatFactors || [],
       safeFactors: parsed.safeFactors || [],
@@ -143,7 +143,7 @@ export async function analyzeFrame(
       vehicles: parsed.vehicles || [],
       objects: parsed.objects || [],
       escapeRoutes: parsed.escapeRoutes || [],
-      summary: parsed.summary || 'Escena analizada.',
+      summary: parsed.summary || 'Scene analyzed.',
       timestamp: Date.now(),
     };
 
@@ -161,12 +161,12 @@ export async function analyzeFrame(
 function defaultIntel(ctx: EnvironmentContext | null): SceneIntelligence {
   return {
     personCount: 0, persons: [],
-    environmentType: 'desconocido', lighting: 'indeterminado',
-    timePerception: ctx?.timeOfDay || 'desconocido', weatherHint: 'indeterminado',
+    environmentType: 'unknown', lighting: 'undetermined',
+    timePerception: ctx?.timeOfDay || 'unknown', weatherHint: 'undetermined',
     overallThreat: 'clear', threatFactors: [], safeFactors: [],
     sceneChanged: false, changes: [],
     vehicles: [], objects: [], escapeRoutes: [],
-    summary: 'Análisis visual no disponible.',
+    summary: 'Visual analysis not available.',
     timestamp: Date.now(),
   };
 }
@@ -180,23 +180,23 @@ export function buildLiveBriefing(
   protocolId: ProtocolType,
   ctx: EnvironmentContext | null
 ): string {
-  const timeStr = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+  const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   const locStr = ctx?.locationInfo
     ? `${ctx.locationInfo.street || ctx.locationInfo.neighborhood}, ${ctx.locationInfo.district}`
-    : 'ubicación activa';
+    : 'active location';
 
   // Person descriptions block
   const personBlock = intel.persons.length > 0
     ? intel.persons.map(p =>
-        `- ${p.description} (${p.clothing}), posición ${p.position}, ${p.behavior}, ` +
-        `distancia ~${p.distanceMeters}m, ${p.isApproaching ? '¡SE ACERCA!' : 'estático'}, ` +
-        `amenaza: ${p.threatLevel}`
+        `- ${p.description} (${p.clothing}), position ${p.position}, ${p.behavior}, ` +
+        `distance ~${p.distanceMeters}m, ${p.isApproaching ? 'APPROACHING!' : 'stationary'}, ` +
+        `threat: ${p.threatLevel}`
       ).join('\n')
-    : '- Sin personas detectadas en el frame actual';
+    : '- No persons detected in current frame';
 
   // Changes block
   const changeBlock = intel.sceneChanged && intel.changes.length > 0
-    ? `\nCAMBIOS DETECTADOS:\n${intel.changes.map(c => `- ${c}`).join('\n')}`
+    ? `\nCHANGES DETECTED:\n${intel.changes.map(c => `- ${c}`).join('\n')}`
     : '';
 
   // Threat summary
@@ -204,60 +204,60 @@ export function buildLiveBriefing(
     clear: '🟢', low: '🟡', medium: '🟠', high: '🔴', critical: '🚨'
   }[intel.overallThreat];
 
-  const baseIntel = `[INTEL VISUAL ${timeStr}] ${threatEmoji} Amenaza: ${intel.overallThreat.toUpperCase()}
-Ambiente: ${intel.environmentType}, iluminación: ${intel.lighting}
-Personas: ${intel.personCount}
+  const baseIntel = `[VISUAL INTEL ${timeStr}] ${threatEmoji} Threat: ${intel.overallThreat.toUpperCase()}
+Environment: ${intel.environmentType}, lighting: ${intel.lighting}
+Persons: ${intel.personCount}
 ${personBlock}${changeBlock}
-${intel.threatFactors.length > 0 ? `Factores riesgo: ${intel.threatFactors.join(', ')}` : ''}
-${intel.escapeRoutes.length > 0 ? `Rutas escape: ${intel.escapeRoutes.join(', ')}` : ''}
-${intel.vehicles.length > 0 ? `Vehículos: ${intel.vehicles.join(', ')}` : ''}`;
+${intel.threatFactors.length > 0 ? `Risk factors: ${intel.threatFactors.join(', ')}` : ''}
+${intel.escapeRoutes.length > 0 ? `Escape routes: ${intel.escapeRoutes.join(', ')}` : ''}
+${intel.vehicles.length > 0 ? `Vehicles: ${intel.vehicles.join(', ')}` : ''}`;
 
   // Protocol-specific wrapping — tells the Live agent HOW to use this intel
   const briefings: Record<string, string> = {
 
     DISPATCH: `${baseIntel}
 
-[DISPATCH DIRECTIVE] Eres Central. Usa esta inteligencia visual para coordinar unidades. 
+[DISPATCH DIRECTIVE] You are Central. Use this visual intelligence to coordinate units.
 ${intel.personCount > 0
-  ? `HAY ${intel.personCount} persona(s) visible(s). Describe a cada una por su ropa y posición EXACTA a las unidades. Da descripciones tipo radio policial: "Sujeto con ${intel.persons[0]?.clothing || 'ropa oscura'}, a ${intel.persons[0]?.position || 'la zona'}".`
-  : 'Zona despejada visualmente. Mantén monitoreo activo y reporta status a unidades.'}
+  ? `THERE ARE ${intel.personCount} visible person(s). Describe each by their clothing and EXACT position to units. Give police radio-style descriptions: "Subject wearing ${intel.persons[0]?.clothing || 'dark clothing'}, at ${intel.persons[0]?.position || 'the area'}".`
+  : 'Zone visually clear. Maintain active monitoring and report status to units.'}
 ${intel.overallThreat === 'high' || intel.overallThreat === 'critical'
-  ? '¡ESCALA A CÓDIGO 3! Todas las unidades, respuesta inmediata. Describe las amenazas específicamente.'
+  ? 'ESCALATE TO CODE 3! All units, immediate response. Describe the threats specifically.'
   : ''}
-Ubicación confirmada: ${locStr}. Responde EN PERSONAJE con información específica del video. NO repitas lo anterior.`,
+Location confirmed: ${locStr}. Respond IN CHARACTER with specific video information. DO NOT repeat previous content.`,
 
     OVERWATCH: `${baseIntel}
 
-[OVERWATCH DIRECTIVE] Eres Ghost, francotirador. Esta es tu vista del scope.
+[OVERWATCH DIRECTIVE] You are Ghost, sniper. This is your scope view.
 ${intel.personCount > 0
-  ? `CONTACTOS: ${intel.personCount}. ${intel.persons.map(p => `"${p.description}" a ${p.position}, ${p.distanceMeters}m, ${p.isApproaching ? 'ACERCÁNDOSE — scope en tracking' : 'estático — monitoreando'}`).join('. ')}.`
-  : 'Sector limpio. Reporta estado y escanea perímetro.'}
+  ? `CONTACTS: ${intel.personCount}. ${intel.persons.map(p => `"${p.description}" at ${p.position}, ${p.distanceMeters}m, ${p.isApproaching ? 'APPROACHING — scope tracking' : 'stationary — monitoring'}`).join('. ')}.`
+  : 'Sector clear. Report status and scan perimeter.'}
 ${intel.overallThreat === 'high' || intel.overallThreat === 'critical'
-  ? 'AMENAZA DETECTADA. Informa que tienes solución en el blanco. Voz fría, letal.'
+  ? 'THREAT DETECTED. Report that you have a solution on the target. Cold, lethal voice.'
   : ''}
-Reporta usando terminología militar. Distancias, posiciones de reloj, evaluación de amenaza. SUSURRA.`,
+Report using military terminology. Distances, clock positions, threat assessment. WHISPER.`,
 
     K9: `${baseIntel}
 
-[K9 DIRECTIVE] Eres Kovacs, handler K9. Rex y Kaiser están REACCIONANDO.
+[K9 DIRECTIVE] You are Kovacs, K9 handler. Rex and Kaiser are REACTING.
 ${intel.personCount > 0
-  ? `¡LOS PERROS DETECTAN ${intel.personCount} PERSONA(S)! GRITA directamente a: ${intel.persons.map(p => `"¡EY, TÚ! ¡${p.description.toUpperCase()}! ¡${p.clothing.toUpperCase()}! ¡NO TE MUEVAS!"`).join(' ')}. ¡Los perros están ENLOQUECIDOS por ellos!`
-  : '¡Los perros siguen alertas! Patrullaje agresivo. Ladra comandos a Rex y Kaiser.'}
+  ? `THE DOGS DETECT ${intel.personCount} PERSON(S)! SHOUT directly at: ${intel.persons.map(p => `"HEY, YOU! ${p.description.toUpperCase()}! ${p.clothing.toUpperCase()}! DON'T MOVE!"`).join(' ')}. The dogs are GOING CRAZY over them!`
+  : 'The dogs are still alert! Aggressive patrolling. Bark commands at Rex and Kaiser.'}
 ${intel.overallThreat === 'high' || intel.overallThreat === 'critical'
-  ? '¡MÁXIMA AGRESIVIDAD! Los perros están a punto de soltarse. ¡AMENAZA que los sueltas!'
+  ? 'MAXIMUM AGGRESSION! The dogs are about to break free. THREATEN to release them!'
   : ''}
-GRITA. Intercala comandos a los perros con amenazas. CAOS CONTROLADO.`,
+SHOUT. Alternate between dog commands and threats. CONTROLLED CHAOS.`,
 
     FAMILY: `${baseIntel}
 
-[FAMILY DIRECTIVE] Eres Marco, el papá furioso. Llegas en el auto.
+[FAMILY DIRECTIVE] You are Marco, the furious father. You're arriving by car.
 ${intel.personCount > 0
-  ? `VES ${intel.personCount} persona(s) cerca de tu hijo. REACCIONA: ${intel.persons.map(p => `"¡Te veo, ${p.description}! ¡Con ${p.clothing}! ¡A ${p.distanceMeters} metros de mi hijo!"`).join(' ')}. AMENAZA que ya estás llegando.`
-  : 'No ves amenazas inmediatas pero sigues en camino. Tranquiliza a tu hijo pero mantente alerta.'}
+  ? `YOU SEE ${intel.personCount} person(s) near your child. REACT: ${intel.persons.map(p => `"I see you, ${p.description}! Wearing ${p.clothing}! ${p.distanceMeters} meters from my kid!"`).join(' ')}. THREATEN that you're almost there.`
+  : 'You don\'t see immediate threats but you\'re still on your way. Reassure your child but stay alert.'}
 ${intel.overallThreat === 'high' || intel.overallThreat === 'critical'
-  ? '¡FURIA MÁXIMA! Alguien amenaza a tu familia. Menciona la policía y que tienes todo grabado.'
+  ? 'MAXIMUM FURY! Someone is threatening your family. Mention the police and that you have everything recorded.'
   : ''}
-Emoción REAL de padre protector. Alternas entre calmar a tu hijo y amenazar a extraños.`,
+REAL protective father emotion. Alternate between calming your child and threatening strangers.`,
   };
 
   return briefings[protocolId] || briefings.DISPATCH;
@@ -290,7 +290,7 @@ export async function deepAnalyzeFrame(
   ctx: EnvironmentContext | null,
   currentIntel: SceneIntelligence
 ): Promise<string> {
-  if (!CF_VISION) return 'Análisis profundo no disponible.';
+  if (!CF_VISION) return 'Deep analysis not available.';
   try {
     const res = await fetch(CF_VISION, {
       method: 'POST',
@@ -313,9 +313,9 @@ export async function deepAnalyzeFrame(
     });
     if (!res.ok) throw new Error(`CF returned ${res.status}`);
     const data = await res.json();
-    return data.result || 'Análisis profundo no disponible.';
+    return data.result || 'Deep analysis not available.';
   } catch (e) {
     console.warn('[VisionIntel] CF deep analysis failed:', e);
-    return 'Análisis profundo no disponible.';
+    return 'Deep analysis not available.';
   }
 }

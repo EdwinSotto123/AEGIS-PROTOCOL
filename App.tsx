@@ -21,7 +21,7 @@ const App: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   // Config states
-  const [wakeWord] = useState('CÓDIGO ROJO');
+  const [wakeWord] = useState('CODE RED');
   const [micSensitivity, setMicSensitivity] = useState(70);
   const [forceMaxVolume, setForceMaxVolume] = useState(true);
   const [backgroundAudio, setBackgroundAudio] = useState(true);

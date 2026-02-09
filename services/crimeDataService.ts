@@ -63,13 +63,13 @@ export interface ZoneIntelligence {
 
 // ─── Crime type configs ───────────────────────────────────────────
 const CRIME_TYPES: Record<CrimeType, { icon: string; label: string; weight: number }> = {
-  robbery: { icon: '🔫', label: 'Robo', weight: 3 },
-  assault: { icon: '👊', label: 'Asalto', weight: 4 },
-  theft: { icon: '💰', label: 'Hurto', weight: 2 },
-  harassment: { icon: '⚠️', label: 'Acoso', weight: 2 },
-  suspicious: { icon: '👀', label: 'Actividad sospechosa', weight: 1 },
-  vehicle_theft: { icon: '🚗', label: 'Robo de vehículo', weight: 3 },
-  vandalism: { icon: '🔨', label: 'Vandalismo', weight: 1 },
+  robbery: { icon: '🔫', label: 'Robbery', weight: 3 },
+  assault: { icon: '👊', label: 'Assault', weight: 4 },
+  theft: { icon: '💰', label: 'Theft', weight: 2 },
+  harassment: { icon: '⚠️', label: 'Harassment', weight: 2 },
+  suspicious: { icon: '👀', label: 'Suspicious activity', weight: 1 },
+  vehicle_theft: { icon: '🚗', label: 'Vehicle theft', weight: 3 },
+  vandalism: { icon: '🔨', label: 'Vandalism', weight: 1 },
 };
 
 // ─── Haversine ────────────────────────────────────────────────────
@@ -111,39 +111,39 @@ function generateIncidents(lat: number, lng: number, hour: number): CrimeInciden
   const timeAgos = ['5 min', '18 min', '45 min', '1h', '2h', '3h', '5h', '8h', '12h', '18h', '22h'];
   const descriptions: Record<CrimeType, string[]> = {
     robbery: [
-      'Robo a mano armada reportado por transeúnte',
-      'Intento de robo a persona con arma blanca',
-      'Robo de celular con violencia',
+      'Armed robbery reported by pedestrian',
+      'Attempted mugging with bladed weapon',
+      'Violent phone snatching',
     ],
     assault: [
-      'Agresión física a peatón',
-      'Pelea callejera con lesiones',
-      'Agresión por grupo de personas',
+      'Physical assault on pedestrian',
+      'Street fight with injuries',
+      'Group assault on individual',
     ],
     theft: [
-      'Hurto de cartera en vía pública',
-      'Robo de mochila en paradero',
-      'Sustracción de celular sin violencia',
+      'Purse snatching on public road',
+      'Backpack stolen at bus stop',
+      'Non-violent phone theft',
     ],
     harassment: [
-      'Acoso callejero reportado',
-      'Persona siguiendo a transeúnte',
-      'Hostigamiento en transporte público',
+      'Street harassment reported',
+      'Person following a pedestrian',
+      'Harassment on public transport',
     ],
     suspicious: [
-      'Persona sospechosa merodeando la zona',
-      'Vehículo con ocupantes vigilando casas',
-      'Grupo sospechoso en esquina',
+      'Suspicious person loitering in the area',
+      'Vehicle with occupants watching houses',
+      'Suspicious group on street corner',
     ],
     vehicle_theft: [
-      'Robo de mototaxi',
-      'Intento de robo de auto estacionado',
-      'Vehículo robado reportado en la zona',
+      'Mototaxi stolen',
+      'Attempted theft of parked car',
+      'Stolen vehicle reported in the area',
     ],
     vandalism: [
-      'Daño a propiedad pública',
-      'Grafiti y vandalismo en negocios',
-      'Rotura de vidrios en autos estacionados',
+      'Damage to public property',
+      'Graffiti and vandalism at businesses',
+      'Broken windows on parked cars',
     ],
   };
 
@@ -246,7 +246,7 @@ export async function fetchNearbyStations(lat: number, lng: number): Promise<Pol
       const elLng = el.lon || el.center?.lon;
       if (!elLat || !elLng) return null;
       return {
-        name: el.tags?.name || 'Comisaría',
+        name: el.tags?.name || 'Police Station',
         lat: elLat,
         lng: elLng,
         distance: Math.round(haversine(lat, lng, elLat, elLng) * 100) / 100,
@@ -301,7 +301,7 @@ export async function fetchSafePoints(
       return {
         lat: el.lat,
         lng: el.lon,
-        name: el.tags?.name || `${typeIcons[amenity] || '📍'} Punto seguro`,
+        name: el.tags?.name || `${typeIcons[amenity] || '📍'} Safe point`,
         type: amenity,
       };
     });
